@@ -1,0 +1,6 @@
+{
+  "name": "Relay",
+  "description": "Fast, private, Apple-crafted real-time messaging app with threads, reactions, disappearing timers, and focus modes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

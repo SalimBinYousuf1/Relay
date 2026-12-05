@@ -1,0 +1,119 @@
+{
+  "entities": {
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Publicly discoverable messaging identity without PII.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the user." },
+        "displayName": { "type": "string", "description": "Display name shown in chats and directory." },
+        "handle": { "type": "string", "description": "Lowercase searchable handle." },
+        "statusNote": { "type": "string", "description": "Current availability or focus status." },
+        "avatarUrl": { "type": "string", "description": "Optional profile photo URL." },
+        "online": { "type": "boolean", "description": "Whether the user is currently active." },
+        "lastSeenAt": { "type": "string", "format": "date-time", "description": "Server timestamp when user was last active." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of profile creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update." }
+      },
+      "required": ["userId", "displayName", "handle", "statusNote", "online", "createdAt", "updatedAt"]
+    },
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private user account settings, PII, and chat organization lists.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID." },
+        "email": { "type": "string", "description": "Private Google account email." },
+        "readReceipts": { "type": "boolean", "description": "Whether read receipts are shared." },
+        "themeMode": { "type": "string", "enum": ["system", "light", "dark"], "description": "Theme preference." },
+        "mutedChatIds": { "type": "array", "description": "Muted conversation IDs." },
+        "pinnedChatIds": { "type": "array", "description": "Pinned conversation IDs." },
+        "archivedChatIds": { "type": "array", "description": "Archived conversation IDs." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of update." }
+      },
+      "required": ["userId", "email", "readReceipts", "themeMode", "mutedChatIds", "pinnedChatIds", "archivedChatIds", "createdAt", "updatedAt"]
+    },
+    "ChatThread": {
+      "title": "ChatThread",
+      "description": "Direct, personal notes, or group conversation metadata.",
+      "type": "object",
+      "properties": {
+        "chatType": { "type": "string", "enum": ["direct", "group", "notes"], "description": "Conversation type." },
+        "title": { "type": "string", "description": "Group or notes title." },
+        "description": { "type": "string", "description": "Optional group topic or description." },
+        "createdBy": { "type": "string", "description": "UID of conversation creator." },
+        "memberUids": { "type": "array", "description": "Bounded list of participant UIDs (max 50)." },
+        "adminUids": { "type": "array", "description": "Bounded list of admin UIDs (max 20)." },
+        "memberNames": { "type": "object", "description": "Map of UID to display name." },
+        "memberAvatars": { "type": "object", "description": "Map of UID to optional avatar URL." },
+        "lastMessageText": { "type": "string", "description": "Latest message preview text." },
+        "lastMessageSenderId": { "type": "string", "description": "UID of latest message sender." },
+        "lastMessageSenderName": { "type": "string", "description": "Display name of latest message sender." },
+        "lastMessageType": { "type": "string", "enum": ["text", "image", "poll", "system"], "description": "Latest message type." },
+        "lastMessageAt": { "type": "string", "format": "date-time", "description": "Server timestamp of latest message." },
+        "pinnedMessageId": { "type": "string", "description": "ID of pinned message." },
+        "pinnedMessageText": { "type": "string", "description": "Preview of pinned message." },
+        "disappearingHours": { "type": "integer", "description": "Disappearing timer in hours (0, 24, 168)." },
+        "typingUids": { "type": "array", "description": "UIDs currently typing." },
+        "readAtMap": { "type": "object", "description": "Map of UID to last read server timestamp." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of update." }
+      },
+      "required": [
+        "chatType", "title", "createdBy", "memberUids", "adminUids", "memberNames",
+        "lastMessageText", "lastMessageSenderId", "lastMessageSenderName", "lastMessageType",
+        "lastMessageAt", "disappearingHours", "typingUids", "readAtMap", "createdAt", "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Real-time message inside a conversation with denormalized memberUids.",
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string", "description": "Parent conversation ID." },
+        "senderId": { "type": "string", "description": "UID of message author." },
+        "senderName": { "type": "string", "description": "Display name of message author." },
+        "senderAvatarUrl": { "type": "string", "description": "Optional author avatar URL." },
+        "memberUids": { "type": "array", "description": "Denormalized participant UIDs from parent chat." },
+        "messageType": { "type": "string", "enum": ["text", "image", "poll", "system"], "description": "Message format." },
+        "text": { "type": "string", "description": "Message body." },
+        "imageData": { "type": "string", "description": "Optional compact Base64 JPEG data URI." },
+        "replyToId": { "type": "string", "description": "Optional quoted message ID." },
+        "replyToSender": { "type": "string", "description": "Optional quoted sender name." },
+        "replyToPreview": { "type": "string", "description": "Optional quoted message preview." },
+        "reactions": { "type": "object", "description": "Map of emoji to list of reactor UIDs." },
+        "pollQuestion": { "type": "string", "description": "Optional poll question." },
+        "pollOptions": { "type": "array", "description": "Optional poll choices (max 6)." },
+        "pollVotes": { "type": "object", "description": "Map of option index string to list of voter UIDs." },
+        "edited": { "type": "boolean", "description": "Whether the message was edited." },
+        "deleted": { "type": "boolean", "description": "Whether the message was unsent for everyone." },
+        "expiresAt": { "type": "string", "format": "date-time", "description": "Optional future expiration timestamp." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of update." }
+      },
+      "required": [
+        "chatId", "senderId", "senderName", "memberUids", "messageType",
+        "text", "reactions", "edited", "deleted", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/publicProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Public directory profiles for user discovery without PII."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Owner-only private user settings, email PII, and chat organization."
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/ChatThread" },
+      "description": "Direct, notes, and group conversations scoped to memberUids."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages within a conversation with denormalized memberUids."
+    }
+  }
+}
